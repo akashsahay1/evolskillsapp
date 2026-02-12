@@ -56,13 +56,7 @@ Widget _heroCard() {
     margin: const EdgeInsets.symmetric(horizontal: 16),
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [
-          AppColors.heroPurple1,
-          AppColors.heroPurple2,
-          AppColors.heroPurple3,
-        ],
-      ),
+      gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primary]),
       borderRadius: BorderRadius.circular(18),
     ),
     child: Column(
@@ -70,45 +64,33 @@ Widget _heroCard() {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(20),
-          ),
+          decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
           child: const Text(
             "INNOEDUHRTECH PLATFORM",
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primary,
-            ),
+            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primary),
           ),
         ),
 
         const SizedBox(height: 10),
 
-        const Text(
-          "A First-of-its-kind Skill Development Platform",
-          style: AppTextStyles.heroTitle,
-        ),
+        const Text("A First-of-its-kind Skill Development Platform", style: AppTextStyles.heroTitle),
 
         const SizedBox(height: 6),
 
-        const Text(
-          "Your go-to platform for innovation, skill development and opportunities!",
-          style: AppTextStyles.heroDesc,
-        ),
+        const Text("Your go-to platform for innovation, skill development and opportunities!", style: AppTextStyles.heroDesc),
 
         const SizedBox(height: 14),
 
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
+            backgroundColor: Colors.black,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           onPressed: () {},
-          child: const Text("Get Started", style: AppTextStyles.button),
+          child: const Text(
+            "Get Started",
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+          ),
         ),
       ],
     ),
@@ -144,11 +126,7 @@ Widget _statBox(String value, String label) {
       children: [
         Text(value, style: AppTextStyles.statValue),
         const SizedBox(height: 4),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.cardSubtitle,
-        ),
+        Text(label, textAlign: TextAlign.center, style: AppTextStyles.cardSubtitle),
       ],
     ),
   );
@@ -162,12 +140,7 @@ Widget _services() {
     child: ListView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        _serviceCard("EPCN Test", "Career Clarity"),
-        _serviceCard("Career Readiness", "Employability"),
-        _serviceCard("Hiring Support", "Right Talent"),
-        _serviceCard("Vocabulary", "Build Word Power"),
-      ],
+      children: [_serviceCard("EPCN Test", "Career Clarity"), _serviceCard("Career Readiness", "Employability"), _serviceCard("Hiring Support", "Right Talent"), _serviceCard("Vocabulary", "Build Word Power")],
     ),
   );
 }
@@ -201,26 +174,10 @@ Widget _unique() {
     padding: const EdgeInsets.symmetric(horizontal: 16),
     child: Column(
       children: [
-        _uniqueCard(
-          "Holistic Skill Development",
-          "Complete growth through structured learning",
-          AppColors.primary,
-        ),
-        _uniqueCard(
-          "Gamified Learning Eco-System",
-          "Learn while having fun",
-          AppColors.purple,
-        ),
-        _uniqueCard(
-          "Real-World Problem Solving",
-          "Apply skills to actual challenges",
-          AppColors.green,
-        ),
-        _uniqueCard(
-          "Enabling Opportunities",
-          "Connect with companies",
-          AppColors.blue,
-        ),
+        _uniqueCard("Holistic Skill Development", "Complete growth through structured learning", AppColors.primary),
+        _uniqueCard("Gamified Learning Eco-System", "Learn while having fun", AppColors.primary),
+        _uniqueCard("Real-World Problem Solving", "Apply skills to actual challenges", AppColors.primary),
+        _uniqueCard("Enabling Opportunities", "Connect with companies", AppColors.primary),
       ],
     ),
   );
@@ -240,10 +197,7 @@ Widget _uniqueCard(String title, String subtitle, Color color) {
         Container(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
           child: Icon(Icons.star, color: color),
         ),
         const SizedBox(width: 12),
@@ -274,10 +228,7 @@ Widget _sectionTitle(String title, {bool viewAll = false}) {
         if (viewAll)
           const Text(
             "View All",
-            style: TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
           ),
       ],
     ),
@@ -288,12 +239,11 @@ Widget _sectionTitle(String title, {bool viewAll = false}) {
 
 Widget _eventCard() {
   return Container(
+    width: double.infinity,
     margin: const EdgeInsets.symmetric(horizontal: 16),
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [AppColors.primary, AppColors.orange],
-      ),
+      gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primary]),
       borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
@@ -301,34 +251,24 @@ Widget _eventCard() {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: Colors.black26,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Text(
-            "CAMPAIGN",
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-          ),
+          decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(20)),
+          child: const Text("CAMPAIGN", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
         ),
         const SizedBox(height: 8),
         const Text(
           "SkillRoute100 🚀",
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
         ),
         const SizedBox(height: 4),
-        const Text(
-          "Join the global skill development movement!",
-          style: TextStyle(color: Colors.black87),
-        ),
+        const Text("Join the global skill development movement!", style: TextStyle(color: Colors.black87)),
         const SizedBox(height: 10),
         ElevatedButton(
           style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
           onPressed: () {},
-          child: const Text("Learn More"),
+          child: const Text(
+            "Learn More",
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+          ),
         ),
       ],
     ),
