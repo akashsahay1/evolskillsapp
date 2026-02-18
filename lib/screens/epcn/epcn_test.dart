@@ -78,7 +78,7 @@ class _EpcnScreenState extends State<EpcnScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [AppColors.heroPurple1, AppColors.heroPurple2],
+                  colors: [AppColors.primary, AppColors.primary],
                 ),
                 borderRadius: BorderRadius.circular(22),
               ),
