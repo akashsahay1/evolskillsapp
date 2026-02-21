@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:evolskillsapp/models/faq.dart';
 import 'package:evolskillsapp/models/vocab.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -139,7 +140,30 @@ class ApiService {
           return list.map((e) => Vocab.fromJson(e)).toList();
         }
       }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
 
+  static Future<List<Faq>> getfaqs() async {
+    try {
+      final headers = await getHeaders();
+
+      final response = await http.get(
+        Uri.parse("$baseUrl/getfaq"),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        if (decoded['status'] == 1) {
+          List list = decoded['faqs'];
+
+          return list.map((e) => Faq.fromJson(e)).toList();
+        }
+      }
       return [];
     } catch (e) {
       return [];
