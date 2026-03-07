@@ -1,3 +1,5 @@
+import 'package:evolskillsapp/models/faq.dart';
+import 'package:evolskillsapp/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:evolskillsapp/themes/app_colors.dart';
 import 'package:evolskillsapp/themes/text_styles.dart';
@@ -10,27 +12,17 @@ class HelpFaqScreen extends StatefulWidget {
 }
 
 class _HelpFaqScreenState extends State<HelpFaqScreen> {
-  final List<Map<String, String>> faqs = [
-    {
-      "q": "What is EPCN Test?",
-      "a":
-          "EPCN is an AI-powered psychometric test that evaluates your personality and career strengths."
-          "EPCN test is a test .........",
-    },
-    {
-      "q": "Is EPCN mandatory?",
-      "a":
-          "Yes. Completing EPCN increases your job match score significantly."
-          "ofcourse yes, if you not complete EPCN test then you will be not able to do job with me ",
-    },
-    {"q": "How long is the test?", "a": "Around 15-20 minutes."},
-    {
-      "q": "Can I retake it?",
-      "a":
-          "Yes, after 30 days."
-          "I don't give you a chance again and again",
-    },
-  ];
+  List<Faq> faqs = [];
+
+  void loadFaqs() async {
+    faqs = await ApiService.getfaqs();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadFaqs();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +41,9 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
         itemBuilder: (context, index) {
           final faq = faqs[index];
 
+          debugPrint(faq.question);
+          debugPrint(faq.answer);
+
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
@@ -59,11 +54,11 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
             child: ExpansionTile(
               iconColor: AppColors.primary,
               collapsedIconColor: Colors.white,
-              title: Text(faq["q"]!, style: AppTextStyles.cardTitle),
+              title: Text(faq.question, style: AppTextStyles.cardTitle),
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text(faq["a"]!, style: AppTextStyles.cardSubtitle),
+                  child: Text(faq.answer, style: AppTextStyles.cardSubtitle),
                 ),
               ],
             ),

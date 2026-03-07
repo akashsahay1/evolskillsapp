@@ -36,16 +36,15 @@ class ApiService {
     }
   }
 
-  //--------------------------------
-  /// SIGNUP
-  //--------------------------------
-
   static Future<Map<String, dynamic>> signup(Map<String, dynamic> body) async {
     try {
       final response = await http.post(
         Uri.parse("$baseUrl/signup"),
-        headers: {"Accept": "application/json"},
-        body: body,
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode(body),
       );
 
       return jsonDecode(response.body);
