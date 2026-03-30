@@ -728,6 +728,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
     final res = await ApiService.signup(userData);
 
+    // ✅ IMPORTANT FIX
+    if (!mounted) return;
+
     if (res['status'] == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Signup failed. Try again.")),
@@ -738,6 +741,7 @@ class _SignupScreenState extends State<SignupScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("Account Created Successfully")),
     );
+
     Navigator.push(context, MaterialPageRoute(builder: (_) => const Welcome()));
   }
 
@@ -782,6 +786,22 @@ class _SignupScreenState extends State<SignupScreen> {
   // UI
   //--------------------------------
 
+  Widget _socialIconWidget(Widget child, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white24),
+        ),
+        child: Center(child: child),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -816,7 +836,42 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: TextStyle(color: Colors.grey),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 24),
+
+                // Social sign-up options (only on step 1)
+                if (step == 1) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _socialIconWidget(Image.asset('assets/images/google.png', width: 22, height: 22), () {}),
+                      const SizedBox(width: 16),
+                      _socialIconWidget(
+                        const Icon(Icons.apple, color: Colors.white, size: 28),
+                        () {},
+                      ),
+                      const SizedBox(width: 16),
+                      _socialIconWidget(
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.asset('assets/images/denaurlen.jpg', width: 28, height: 28, fit: BoxFit.cover),
+                        ),
+                        () {},
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(child: Divider(color: Colors.white24, thickness: 1)),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 14),
+                        child: Text("OR", style: TextStyle(color: Colors.white38, fontSize: 12)),
+                      ),
+                      Expanded(child: Divider(color: Colors.white24, thickness: 1)),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                ],
 
                 stepIndicator(),
 
@@ -829,6 +884,30 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: 20),
 
                 navigation(),
+
+                const SizedBox(height: 20),
+
+                // Already have account link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      "Already have an account? ",
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                    ),
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: const Text(
+                        "Sign In",
+                        style: TextStyle(
+                          color: Color(0xFFFFD700),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

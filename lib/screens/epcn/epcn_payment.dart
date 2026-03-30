@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/text_styles.dart';
+import '../../services/api_service.dart';
 import 'epcn_test_taking.dart';
 
 class EpcnPaymentScreen extends StatefulWidget {
@@ -17,22 +19,104 @@ class EpcnPaymentScreen extends StatefulWidget {
   State<EpcnPaymentScreen> createState() => _EpcnPaymentScreenState();
 }
 
-class _EpcnPaymentScreenState extends State<EpcnPaymentScreen> {
+class _EpcnPaymentScreenState extends State<EpcnPaymentScreen>
+    with WidgetsBindingObserver {
   bool isProcessing = false;
+  bool isCheckingStatus = false;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// When user returns from PhonePe browser, check payment status
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && isCheckingStatus) {
+      _verifyPayment();
+    }
+  }
 
   //-----------------------------------------
 
   Future<void> handlePayment() async {
-    setState(() => isProcessing = true);
+    setState(() {
+      isProcessing = true;
+      errorMessage = null;
+    });
 
-    /// Simulate payment gateway
-    await Future.delayed(const Duration(seconds: 2));
+    final result = await ApiService.initiatePayment();
 
-    /// ⭐ MOST IMPORTANT LINE
     if (!mounted) return;
 
-    setState(() => isProcessing = false);
+    if (result['status'] != 1) {
+      setState(() {
+        isProcessing = false;
+        errorMessage = result['message'] ?? 'Payment failed';
+      });
+      return;
+    }
 
+    // Already paid or test mode completed
+    if (result['already_paid'] == true || result['payment_completed'] == true) {
+      setState(() => isProcessing = false);
+      _goToTest();
+      return;
+    }
+
+    // Live mode: open PhonePe in browser
+    final redirectUrl = result['redirect_url'];
+    if (redirectUrl != null) {
+      setState(() => isCheckingStatus = true);
+
+      final uri = Uri.parse(redirectUrl);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        setState(() {
+          isProcessing = false;
+          isCheckingStatus = false;
+          errorMessage = 'Could not open payment gateway';
+        });
+      }
+    } else {
+      setState(() {
+        isProcessing = false;
+        errorMessage = result['message'] ?? 'Something went wrong';
+      });
+    }
+  }
+
+  Future<void> _verifyPayment() async {
+    setState(() {
+      isProcessing = true;
+      isCheckingStatus = false;
+    });
+
+    final result = await ApiService.checkPaymentStatus();
+
+    if (!mounted) return;
+
+    if (result['status'] == 1 && result['has_tracker'] == true) {
+      setState(() => isProcessing = false);
+      _goToTest();
+    } else {
+      setState(() {
+        isProcessing = false;
+        errorMessage = 'Payment not completed. Please try again.';
+      });
+    }
+  }
+
+  void _goToTest() {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const EpcnTestTaking()),
@@ -98,12 +182,33 @@ class _EpcnPaymentScreenState extends State<EpcnPaymentScreen> {
                           "Total Amount",
                           style: AppTextStyles.subtitle,
                         ),
-                        Text(plan["price"], style: AppTextStyles.heroTitle),
+                        Text(
+                          plan["price"],
+                          style: AppTextStyles.heroTitle.copyWith(color: AppColors.white),
+                        ),
                       ],
                     ),
                   ],
                 ),
               ),
+
+              if (errorMessage != null) ...[
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                  ),
+                  child: Text(
+                    errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 13),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
 
               const Spacer(),
 
@@ -133,7 +238,7 @@ class _EpcnPaymentScreenState extends State<EpcnPaymentScreen> {
               const SizedBox(height: 10),
 
               const Text(
-                "🔒 100% Secure Payment",
+                "Powered by PhonePe | 100% Secure",
                 style: AppTextStyles.cardSubtitle,
               ),
             ],

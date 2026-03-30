@@ -31,7 +31,7 @@ class _MainScreenState extends State<MainScreen> {
     const EpcnScreen(),
     const BrowseJobsScreen(),
     const VocabScreen(),
-    const ProfileScreen(), // ⭐ FIXED (Career tab)
+    const ProfileScreen(),
     // const Center(
     // child: Text("Vocab", style: TextStyle(color: Colors.white)),
     const VocabScreen(),

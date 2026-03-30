@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/text_styles.dart';
+import '../../services/api_service.dart';
 import 'epcn_payment.dart';
 
 class EpcnScreen extends StatefulWidget {
@@ -12,42 +13,56 @@ class EpcnScreen extends StatefulWidget {
 
 class _EpcnScreenState extends State<EpcnScreen> {
   int selectedAgeIndex = 2;
-  int selectedPlanIndex = 0;
+  bool isLoadingPrice = true;
+  double amount = 0;
+  bool hasPaid = false;
 
-  //-------------------------------------------
-  /// DATA
   //-------------------------------------------
 
   final List<Map<String, String>> ageGroups = [
-    {"title": "10–15 yrs", "sub": "School"},
-    {"title": "16–18 yrs", "sub": "Jr College"},
-    {"title": "18–25 yrs", "sub": "UG/PG"},
+    {"title": "10-15 yrs", "sub": "School"},
+    {"title": "16-18 yrs", "sub": "Jr College"},
+    {"title": "18-25 yrs", "sub": "UG/PG"},
     {"title": "25+ yrs", "sub": "Professional"},
   ];
 
-  final List<Map<String, dynamic>> plans = [
-    {
-      "title": "EPCN Test + Report",
-      "price": "₹299",
-      "features": [
-        "Personality profile (core traits)",
-        "Aptitude & interest alignment",
-        "Career domain suggestions",
-        "Skill-gap identification",
-        "Downloadable PDF report",
-      ],
-    },
-    {
-      "title": "EPCN Premium",
-      "price": "₹599",
-      "features": [
-        "Everything in Basic",
-        "1-on-1 Career Counseling",
-        "Advanced Personality Mapping",
-        "Priority Support",
-      ],
-    },
+  final List<String> features = [
+    "Personality profile (core traits)",
+    "Aptitude & interest alignment",
+    "Career domain suggestions",
+    "Skill-gap identification",
+    "Downloadable PDF report",
   ];
+
+  //-------------------------------------------
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPricing();
+  }
+
+  Future<void> _loadPricing() async {
+    final result = await ApiService.getEpcnPricing();
+
+    if (!mounted) return;
+
+    if (result['status'] == 1) {
+      setState(() {
+        amount = (result['amount'] as num).toDouble();
+        hasPaid = result['has_paid'] == true;
+        isLoadingPrice = false;
+      });
+
+      // TODO: In production, auto-redirect if already paid
+      // if (hasPaid) {
+      //   Navigator.pushReplacement(context,
+      //     MaterialPageRoute(builder: (_) => const EpcnTestTaking()));
+      // }
+    } else {
+      setState(() => isLoadingPrice = false);
+    }
+  }
 
   //-------------------------------------------
 
@@ -170,93 +185,88 @@ class _EpcnScreenState extends State<EpcnScreen> {
 
             const SizedBox(height: 28),
 
-            /// PLAN TABLE
-            Text("Choose Your Plan", style: AppTextStyles.sectionTitle),
+            /// PLAN CARD
+            Text("Your Plan", style: AppTextStyles.sectionTitle),
 
             const SizedBox(height: 16),
 
-            Column(
-              children: List.generate(plans.length, (index) {
-                final plan = plans[index];
-                final isSelected = selectedPlanIndex == index;
-
-                return GestureDetector(
-                  onTap: () {
-                    setState(() => selectedPlanIndex = index);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 18),
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: AppColors.card,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.border,
-                        width: 2,
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.primary, width: 2),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Flexible(
+                        child: Text("EPCN Test + Report", style: AppTextStyles.cardTitle),
                       ),
-                    ),
-                    child: Column(
+                      isLoadingPrice
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.primary,
+                              ),
+                            )
+                          : Text(
+                              "₹${amount.toStringAsFixed(0)}",
+                              style: AppTextStyles.statValue,
+                            ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  ...features.map((feature) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(plan["title"], style: AppTextStyles.cardTitle),
-                            Text(plan["price"], style: AppTextStyles.statValue),
-                          ],
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        ...List.generate(
-                          plan["features"].length,
-                          (i) => Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.check,
-                                  color: Colors.green,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  plan["features"][i],
-                                  style: AppTextStyles.cardSubtitle,
-                                ),
-                              ],
-                            ),
-                          ),
+                        const Icon(Icons.check, color: AppColors.primary, size: 18),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(feature, style: AppTextStyles.cardSubtitle),
                         ),
                       ],
                     ),
-                  ),
-                );
-              }),
+                  )),
+                ],
+              ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
 
             /// CONTINUE BUTTON
             SizedBox(
               width: double.infinity,
               height: 55,
               child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => EpcnPaymentScreen(
-                        selectedPlan: plans[selectedPlanIndex],
-                        selectedAge: ageGroups[selectedAgeIndex],
-                      ),
-                    ),
-                  );
-                },
+                onPressed: isLoadingPrice
+                    ? null
+                    : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EpcnPaymentScreen(
+                              selectedPlan: {
+                                "title": "EPCN Test + Report",
+                                "price": "₹${amount.toStringAsFixed(0)}",
+                              },
+                              selectedAge: ageGroups[selectedAgeIndex],
+                            ),
+                          ),
+                        );
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
+                  disabledBackgroundColor: AppColors.card,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),

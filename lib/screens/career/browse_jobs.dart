@@ -248,49 +248,148 @@ class _BrowseJobsScreenState extends State<BrowseJobsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(job["title"], style: AppTextStyles.cardTitle),
-          const SizedBox(height: 4),
-          Text(job["company"], style: AppTextStyles.subtitle),
-          const SizedBox(height: 10),
-
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
+          // Title + Company row
+          Row(
             children: [
-              _info(job["type"]),
-              _info(job["mode"]),
-              _info(job["location"]),
-              _info(job["experience"]),
+              // Company icon
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.business, color: AppColors.primary, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      job["title"],
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(job["company"], style: const TextStyle(color: AppColors.grey, fontSize: 13)),
+                  ],
+                ),
+              ),
             ],
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
 
-          Text(job["salary"], style: AppTextStyles.statValue),
+          // Tags row
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _tag(Icons.work_outline, job["type"]),
+              _tag(Icons.location_on_outlined, job["location"]),
+              _tag(Icons.laptop_mac, job["mode"]),
+              _tag(Icons.access_time, job["experience"]),
+            ],
+          ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          Align(
-            alignment: Alignment.centerRight,
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => JobDetailsScreen(job: job)),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color.fromARGB(255, 255, 213, 0),
-              ),
-              child: const Text("View & Apply", style: AppTextStyles.button),
+          // Salary
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(8),
             ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.currency_rupee, color: AppColors.primary, size: 16),
+                const SizedBox(width: 4),
+                Text(
+                  job["salary"],
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Buttons
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 42,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => JobDetailsScreen(job: job)),
+                      );
+                    },
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text(
+                      "View Details",
+                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 42,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => JobDetailsScreen(job: job)),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text("Apply Now", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13)),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _info(String text) {
-    return Text(text, style: AppTextStyles.cardSubtitle);
+  Widget _tag(IconData icon, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.darkGrey,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: AppColors.grey, size: 14),
+          const SizedBox(width: 4),
+          Text(text, style: const TextStyle(color: AppColors.grey, fontSize: 12)),
+        ],
+      ),
+    );
   }
 }

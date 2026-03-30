@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../themes/app_colors.dart';
 import '../themes/text_styles.dart';
 
@@ -7,8 +8,28 @@ import '../screens/epcn/epcn_test.dart';
 import '../screens/career/browse_jobs.dart';
 import '../screens/vocab/vocab_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String userName = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserName();
+  }
+
+  Future<void> _loadUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      userName = prefs.getString("user_name") ?? "User";
+    });
+  }
 
   //---------------------------------------------------
   /// PREMIUM SLOW SMOOTH NAVIGATION
@@ -62,7 +83,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Text("Welcome back,", style: AppTextStyles.greetingSmall),
                     const SizedBox(height: 4),
-                    Text("Akash Sahay 🐝", style: AppTextStyles.greetingName),
+                    Text("$userName 🐝", style: AppTextStyles.greetingName),
                   ],
                 ),
               ),
